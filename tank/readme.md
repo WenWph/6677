@@ -1,6 +1,89 @@
-Controls
+# 坦克大战 · 双人同屏
 
-P1 (blue): WASD to move, Space to fire
-P2 (orange): arrow keys to move, Enter to fire
-Touch: one virtual stick and one fire button per player, both usable at the same time
-Best of five rounds, Esc or the pause button to stop
+纯静态（HTML + CSS + JS，无框架、无后端）的双人同屏坦克对战小游戏，可直接托管到 GitHub Pages。
+在 Mac、iPad、iPhone 上都能玩，键盘与触屏同时支持。
+
+## 玩法与规则
+
+- **对局制**：一局结束换边重开，**先赢 3 局者获得整场胜利**（三局两胜以上的多局制），顶部 HUD 的小圆点显示双方已赢局数。
+- **血量**：每辆坦克 3 点血，被命中一次扣 1 点，扣完即被击毁、本局结束；被命中后有约 0.45 秒无敌时间，避免被连发瞬间打空。
+- **砖墙**：可以打穿，同一块砖墙被打中 2 次后消失（第一次命中砖墙会变色提示受损）。
+- **钢墙**：不可摧毁，会挡下所有子弹。
+- **回合流程**：开始对战 → 倒计时「3 / 2 / 1 / 开战！」→ 对战中 → 一方被击毁 → 「PX 得分」结算约 1.9 秒 → 自动进入下一局（地图砖墙、血量、位置全部重置）。
+- **暂停**：`Esc` 键或画面顶部的 ❚❚ 按钮，可继续或重新开始。
+- 子弹有存量限制（每人同时最多 3 发），射击有射速冷却，贴身连射不会无脑碾压。
+
+## 操作方式
+
+|                   | 移动              | 开火              |
+| ----------------- | --------------- | --------------- |
+| P1（蓝色，左侧出生）       | `W` `A` `S` `D` | `空格`            |
+| P2（橙色，右侧出生）       | `↑` `↓` `←` `→` | `回车`（小键盘回车同样可用） |
+| 触屏（iPad / iPhone） | 左侧 / 右侧各一套虚拟摇杆  | 各自摇杆旁的「开火」圆键    |
+
+- 触屏控件会浮在战场底部、半透明显示，**两人可以同时按住各自摇杆和开火键**（多指触摸，互不干扰）。
+- 触屏设备打开页面后会自动识别并显示控件，桌面端隐藏控件、只用键盘。
+- 暂停：`Esc` 或顶部 ❚❚ 按钮（触屏点按即可）。
+
+## 自适应说明
+
+画面随设备与窗口尺寸自适应：同一份代码在 Mac 窗口、iPad、iPhone 上都会按当前可用空间重新排版与缩放。
+
+- 画布按容器尺寸与 `devicePixelRatio`（上限 2）实时重算，窗口缩放、旋转、iPad 分屏、iPhone 地址栏收起等变化都会即时适配，不会拉伸变形。
+- 战场逻辑分辨率固定为 960×600，等比缩放后居中留黑边，保证不同设备手感一致。
+- **竖屏自动旋转**：屏幕为竖屏时，战场整体旋转 90° 铺满纵向空间，摇杆和键盘方向都会自动换算成正确的世界方向；横屏则保持正常视野。
+- 触控摇杆、开火键尺寸用 `vmin` 自适应，并预留 iPhone 底部安全区（`env(safe-area-inset-bottom)`）。
+- 页面禁用了双击缩放、长按菜单与页面滚动，避免游戏中误触。
+
+## 音效
+
+- 使用 Web Audio 实时合成，**不依赖任何音频文件**：开火、命中、子弹撞墙、坦克爆炸、回合结算各有不同音色。
+- 首次点击/按键后才会启动音频（符合 iOS/Android 的自动播放策略），无需额外授权弹窗；节点用完即断开，长时间对局不会累积卡顿。
+
+## 本地运行
+
+由于使用了相对路径与普通脚本，直接双击 `index.html` 也能玩；更推荐起一个静态服务器（避免个别浏览器对 `file://` 的限制）：
+
+```bash
+cd /Users/SSS/Program/TRAE/GAMES/tank
+python3 -m http.server 8000
+```
+
+然后访问：
+
+- 本机：<http://127.0.0.1:8000/>
+- 同一 Wi-Fi 下的手机 / 平板：`http://<你的电脑局域网 IP>:8000/`（iOS 上用 Safari 打开；Mac 上查 IP 可执行 `ipconfig getifaddr en0`）
+
+## 部署到 GitHub Pages
+
+1. 新建一个 GitHub 仓库（例如 `tank-duel`），把本目录的 `index.html`、`style.css`、`game.js`、`README.md` 推到仓库根目录：
+
+   ```bash
+   cd /Users/SSS/Program/TRAE/GAMES/tank
+   git init
+   git add .
+   git commit -m "tank duel"
+   git branch -M main
+   git remote add origin https://github.com/<你的用户名>/tank-duel.git
+   git push -u origin main
+   ```
+
+2. 打开仓库页面 → **Settings** → 左侧 **Pages**。
+
+3. **Build and deployment** 里 `Source` 选 **Deploy from a branch**，`Branch` 选 `main` + `/ (root)`，点击 **Save**。
+
+4. 等待 1～2 分钟，页面顶部会显示访问地址：`https://<你的用户名>.github.io/tank-duel/`。
+
+5. 之后每次 `git push` 到 `main` 都会自动重新发布。
+
+> 项目全部使用相对路径（`./style.css`、`./game.js`），放在仓库根目录或 `docs/` 子目录都能正常加载；如放到 `docs/`，第 3 步的目录改为 `/docs`。
+
+## 文件结构
+
+```
+tank/
+├── index.html   # 页面骨架：画布、弹层、触屏控件
+├── style.css    # 布局、自适应、触屏控件样式
+├── game.js      # 全部游戏逻辑：地图、碰撞、子弹、回合、渲染、音效
+└── README.md
+```
