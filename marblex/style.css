@@ -1,0 +1,346 @@
+:root {
+  --bg: #0a0912;
+  --p1: #3fe0ff;
+  --p2: #ff9440;
+  --gold: #ffd76a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: #f3ecff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+}
+
+#stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- 暂停按钮 ---------- */
+.icon-btn {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 215, 160, 0.22);
+  background: rgba(16, 13, 24, 0.72);
+  cursor: pointer;
+}
+
+.icon-btn.hidden {
+  display: none;
+}
+
+.pause-icon {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 14px;
+}
+
+.pause-icon::before,
+.pause-icon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: #ffe6c4;
+}
+
+.pause-icon::before {
+  left: 0;
+}
+
+.pause-icon::after {
+  right: 0;
+}
+
+/* ---------- 弹层 ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+  background: rgba(7, 5, 13, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.panel {
+  width: min(620px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 20px;
+  text-align: center;
+  border: 1px solid rgba(255, 196, 130, 0.24);
+  background: linear-gradient(160deg, rgba(30, 23, 42, 0.96), rgba(12, 9, 20, 0.97));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 6vw, 42px);
+  letter-spacing: 3px;
+  background-image: linear-gradient(90deg, var(--p1), #ffe9b8 50%, var(--p2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.panel h1.win {
+  background-image: linear-gradient(90deg, var(--gold), #fff3c4 50%, #9cffc8);
+}
+
+.panel h1.fail {
+  background-image: linear-gradient(90deg, #ffb27a, #ffe0c2 55%, var(--p2));
+}
+
+.panel .sub {
+  margin: 0 0 16px;
+  color: #b2a4c4;
+  font-size: clamp(13px, 2.6vw, 15px);
+}
+
+.keys {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.keycol {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 12px;
+  font-size: clamp(11px, 2.4vw, 13px);
+  line-height: 1.7;
+  color: #cdc2dd;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.keycol.p1 {
+  border-color: rgba(63, 224, 255, 0.32);
+}
+
+.keycol.p2 {
+  border-color: rgba(255, 148, 64, 0.32);
+}
+
+.keycol b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.1em;
+  letter-spacing: 1px;
+}
+
+.keycol.p1 b {
+  color: var(--p1);
+}
+
+.keycol.p2 b {
+  color: var(--p2);
+}
+
+/* ---------- 难度列表 ---------- */
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.level {
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-align: left;
+  color: #efe6fb;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.level:hover {
+  background: rgba(255, 215, 140, 0.1);
+  border-color: rgba(255, 205, 130, 0.4);
+}
+
+.level:active {
+  transform: scale(0.99);
+}
+
+.lv-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lv-left b {
+  font-size: clamp(14px, 3vw, 16px);
+  letter-spacing: 1px;
+}
+
+.lv-left span {
+  color: #a698ba;
+  font-size: clamp(10px, 2.2vw, 12px);
+}
+
+.lv-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pips i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pips i.on {
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(255, 215, 106, 0.65);
+}
+
+.lv-stats {
+  color: #8f83a4;
+  font-size: clamp(10px, 2.2vw, 12px);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: #8d80a3;
+  font-size: clamp(10px, 2.3vw, 12.5px);
+  line-height: 1.7;
+}
+
+.btns {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 13px 30px;
+  border-radius: 999px;
+  font-size: clamp(14px, 3vw, 17px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #08131a;
+  background: linear-gradient(135deg, var(--p1), #a8f4ff);
+  box-shadow: 0 10px 28px rgba(63, 224, 255, 0.28);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn.ghost {
+  color: #c7bad9;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+.btn.gold {
+  background: linear-gradient(135deg, var(--gold), #ffeeb8);
+  box-shadow: 0 10px 28px rgba(255, 215, 106, 0.3);
+}
+
+@media (max-height: 470px) {
+  .panel {
+    padding: 14px 18px;
+  }
+
+  .panel h1 {
+    font-size: 24px;
+  }
+
+  .panel .sub {
+    margin-bottom: 8px;
+  }
+
+  .keys {
+    margin: 8px 0;
+  }
+
+  .level {
+    padding: 7px 12px;
+  }
+
+  .hint {
+    display: none;
+  }
+}
